@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name:  foot-api-deployment
+  labels:
+    name:  foot-api
+    
+spec:
+  selector:
+    matchLabels:
+      app: foot-api
+  replicas: 1
+
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: foot-api
+    spec:
+      containers:
+      - image:  nandrainadev/foot-api:latest
+        name:  foot-api
+        restartPolicy: Always
+        imagePullPolicy: Always
+        envFrom:
+        - secretRef:
+            name: foot-secret
+          
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "200M"
+          limits:
+            cpu: "100m"
+            memory: "200M"     
+        ports:
+        - containerPort:  8080
+          name: http
+    
